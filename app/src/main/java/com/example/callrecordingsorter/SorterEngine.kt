@@ -2,6 +2,7 @@ package com.example.callrecordingsorter
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import java.text.SimpleDateFormat
@@ -36,6 +37,20 @@ object SorterEngine {
     fun getSavedTreeUri(context: Context): Uri? {
         val raw = prefs(context).getString(KEY_TREE_URI, null) ?: return null
         return runCatching { Uri.parse(raw) }.getOrNull()
+    }
+
+    fun getSuggestedInitialUri(): Uri {
+        val manufacturer = Build.MANUFACTURER.lowercase(Locale.ROOT)
+        val relativePath = when {
+            manufacturer.contains("samsung") -> "Recordings/Call"
+            manufacturer.contains("xiaomi") || manufacturer.contains("redmi") || manufacturer.contains("poco") ->
+                "MIUI/sound_recorder/call_rec"
+            manufacturer.contains("oneplus") || manufacturer.contains("oppo") || manufacturer.contains("realme") ->
+                "Music/Recordings/Call Recordings"
+            else -> "Recordings"
+        }
+        val encoded = Uri.encode("primary:$relativePath")
+        return Uri.parse("content://com.android.externalstorage.documents/document/$encoded")
     }
 
     fun saveTreeUri(context: Context, uri: Uri) {

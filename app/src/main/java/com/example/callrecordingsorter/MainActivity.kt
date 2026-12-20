@@ -48,7 +48,8 @@ class MainActivity : AppCompatActivity() {
         switchAutoSort.isChecked = SorterEngine.isAutoSortEnabled(this)
 
         findViewById<MaterialButton>(R.id.btnSelectFolder).setOnClickListener {
-            pickFolder.launch(SorterEngine.getSavedTreeUri(this))
+            val initialUri = SorterEngine.getSavedTreeUri(this) ?: SorterEngine.getSuggestedInitialUri()
+            pickFolder.launch(initialUri)
         }
 
         btnSortNow.setOnClickListener {
